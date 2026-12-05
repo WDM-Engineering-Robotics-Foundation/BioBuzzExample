@@ -11,7 +11,40 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
+/**
+ *
+ * <p>
+ *      <b>Example usage:</b>
+ *      <pre>{@code
+ *          //-- in init --//
+ *          AprilTagCamera camera = new AprilTagCamera(hardwareMap);
+ *
+ *          //-- in main loop --//
+ *
+ *          // updates the information about the camera.
+ *          // This NEEDS to be called for new data to appear
+ *          camera.update();
+ *
+ *          if (camera.seesTag(33)) { // check if the tag is visible before getting info about it
+ *              // get info about the tag
+ *              // !!! If the tag is not visible this will return null !!!
+ *              AprilTagSingleDetection tagInfo = camera.getTag(33);
+ *              // get the 3d position of the tag relative to the camera lens
+ *              // !!! If tag info is null this will throw a NullPointerException !!!
+ *              AprilTagPoseFtc pose = tagInfo.ftcPose();
+ *          }
+ *      }</pre>
+ *  </p>
+ * <p>
+ *     Note:
+ *     This class is only designed to easily access single-target tag information.
+ *     For multi-tag results, or other additions, the user will need to implement that themselves.
+ * </p>
+ */
 public class AprilTagCamera {
+
+    private static final int LOWEST_TAG_ID = 30;
+    private static final int HIGHEST_TAG_ID = 45;
 
     /**
      * Used to get vision data from camera
@@ -22,6 +55,7 @@ public class AprilTagCamera {
      * Used to control the "status" of the camera (on/off, streaming/paused)
      */
     private VisionPortal visionPortal;
+
 
     /**
      * List of all of the current detections
@@ -67,7 +101,7 @@ public class AprilTagCamera {
         // get all the apriltags seen by the camera, and put them in our list
         detections = processor.getDetections();
         // reset all the slots on our detectionMap
-        detectionMap = new AprilTagSingleDetection[5];
+        detectionMap = new AprilTagSingleDetection[(HIGHEST_TAG_ID - LOWEST_TAG_ID) + 1];
         // go through every item in the list and perform an "action" on it
         for (AprilTagDetection detection : detections) {
             // check if the detection is of a single tag
@@ -75,9 +109,8 @@ public class AprilTagCamera {
                 // treat the detection like a single tag detection
                 AprilTagSingleDetection singleDetection = (AprilTagSingleDetection) detection;
                 // set the slot at id - 20 to this detection variable
-                detectionMap[singleDetection.id-20] = singleDetection;
+                detectionMap[singleDetection.id - LOWEST_TAG_ID] = singleDetection;
             }
-
 
 
         }
@@ -87,11 +120,11 @@ public class AprilTagCamera {
      * Check if the tag is visible
      */
     public boolean seesTag(int id) {
-        return detectionMap[id-20] != null;
+        return detectionMap[id-LOWEST_TAG_ID] != null;
     }
 
-    public AprilTagDetection getTag(int id) {
-        return detectionMap[id-20];
+    public AprilTagSingleDetection getTag(int id) {
+        return detectionMap[id-LOWEST_TAG_ID];
 
     }
 
