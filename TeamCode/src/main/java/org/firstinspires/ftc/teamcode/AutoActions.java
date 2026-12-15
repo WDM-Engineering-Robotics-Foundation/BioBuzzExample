@@ -8,6 +8,9 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.sensors.AprilTagCamera;
 
 public class AutoActions {
 
@@ -20,6 +23,8 @@ public class AutoActions {
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
+
+    private AprilTagCamera camera;
 
     public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
     public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
@@ -36,6 +41,7 @@ public class AutoActions {
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
+        camera = new AprilTagCamera(hardwareMap);
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -121,6 +127,34 @@ public class AutoActions {
         // stop the servo
         windmillServo.setPower(0);
         launcher.setVelocity(0);
+    }
+
+    /**
+     * @param timeoutMillis if -1, no timeout
+     * @return true when the method ends because the hive tipped, returns false if it timed out before tipping
+     */
+    public boolean waitForUpwardAngle(boolean isBlueSide, long timeoutMillis) {
+
+        camera.update();
+        ElapsedTime timer = new ElapsedTime();
+
+        timer.startTime();
+        if (isBlueSide) {
+            // red parking -- blue parking
+            while (!camera.seesAnyOf(42, 43, 44, 45,   38, 39, 40, 41)) {
+                camera.update();
+                // if we pass the timeout, return false
+                if (timeoutMillis != -1 && timer.milliseconds() >= timeoutMillis) return false;
+            }
+        } else {
+            // red parking -- blue parking
+            while (!camera.seesAnyOf( 30, 31, 32, 33,  34, 35, 36, 37)) {
+                camera.update();
+                // if we pass the timeout
+                if (timeoutMillis != -1 && timer.milliseconds() >= timeoutMillis) return false;
+            }
+        }
+        return true;
     }
 
     private void waitMillis(long millis) {

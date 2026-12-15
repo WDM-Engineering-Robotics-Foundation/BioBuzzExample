@@ -31,7 +31,7 @@ import java.util.List;
  *              AprilTagSingleDetection tagInfo = camera.getTag(33);
  *              // get the 3d position of the tag relative to the camera lens
  *              // !!! If tag info is null this will throw a NullPointerException !!!
- *              AprilTagPoseFtc pose = tagInfo.ftcPose();
+ *              AprilTagPoseFtc pose = tagInfo.ftcPose;
  *          }
  *      }</pre>
  *  </p>
@@ -45,6 +45,8 @@ public class AprilTagCamera {
 
     private static final int LOWEST_TAG_ID = 30;
     private static final int HIGHEST_TAG_ID = 45;
+
+
 
     /**
      * Used to get vision data from camera
@@ -111,8 +113,6 @@ public class AprilTagCamera {
                 // set the slot at id - 20 to this detection variable
                 detectionMap[singleDetection.id - LOWEST_TAG_ID] = singleDetection;
             }
-
-
         }
     }
 
@@ -121,6 +121,13 @@ public class AprilTagCamera {
      */
     public boolean seesTag(int id) {
         return detectionMap[id-LOWEST_TAG_ID] != null;
+    }
+
+    public boolean seesAnyOf(int... ids) {
+        for (int id : ids) {
+            if (seesTag(id)) return true;
+        }
+        return false;
     }
 
     public AprilTagSingleDetection getTag(int id) {

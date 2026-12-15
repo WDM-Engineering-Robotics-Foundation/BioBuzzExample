@@ -12,8 +12,12 @@ public class ExampleAuto extends LinearOpMode {
         // waits until the start button gets pressed
         waitForStart();
 
-        autoActions.shoot(5_000);
-        // 24 is a PLACEHOLDER - please find the correct value for your robot
-        autoActions.driveForward(1.0,24);
+        // drive over to other side ...
+        boolean tipped = autoActions.waitForUpwardAngle(true, -1);
+        if (tipped) {
+            autoActions.shoot(1000);
+        }
+        // park ...
+
     }
 }
