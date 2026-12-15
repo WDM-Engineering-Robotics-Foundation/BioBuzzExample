@@ -47,10 +47,10 @@ public class AutoActions {
         windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
-        
+
         // This needs you to add the "Util" file to your code
         // rev logo facing up, ports forward is (0,0,0)
-        //IMU imu = hardwareMap.get(IMU.class, "");
+        //IMU imu = hardwareMap.get(IMU.class, ""); // this is just an example!!! Use YOUR imu not this (get rid of this line)
         //Util.configureIMU(imu, pitch, roll, yaw);
 
         camera = new AprilTagCamera(hardwareMap);
